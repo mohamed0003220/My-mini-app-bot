@@ -1,0 +1,30 @@
+{
+  "_state": {
+    "week": "2026-W29",
+    "bot_username": null
+  },
+  "8303410651": {
+    "name": "H",
+    "xp": 0,
+    "wins": 0,
+    "losses": 0,
+    "draws": 0,
+    "games_played": 0,
+    "win_streak": 0,
+    "best_streak": 0,
+    "daily_bonus": null,
+    "achievements": [],
+    "title": "",
+    "avatar": "👤",
+    "friends": [],
+    "referred_by": null,
+    "referral_count": 0,
+    "weekly_xp": 0,
+    "daily_quests": {
+      "date": null,
+      "quests": [],
+      "claimed": false
+    },
+    "last_active": "2026-07-17 05:08"
+  }
+}

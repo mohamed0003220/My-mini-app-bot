@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>بوت الألعاب الشامل</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@700;800;900&family=Cairo:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-0:#0B0E24;
+    --bg-1:#12163A;
+    --bg-2:#181D4C;
+    --violet:#7C5CFF;
+    --violet-glow: rgba(124,92,255,.45);
+    --gold:#FFB84D;
+    --green:#3ECF8E;
+    --pink:#FF5F7E;
+    --text-0:#F5F3FF;
+    --text-1:#A6A3D6;
+    --text-2:#6F6C9E;
+    --line: rgba(255,255,255,.08);
+    --radius: 18px;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{
+    background: radial-gradient(1200px 600px at 50% -10%, var(--bg-2), var(--bg-0) 60%);
+    color: var(--text-0);
+    font-family:'Cairo', sans-serif;
+    min-height:100vh;
+    -webkit-tap-highlight-color: transparent;
+  }
+  ::selection{ background: var(--violet-glow); }
+  .wrap{ max-width:520px; margin:0 auto; padding:18px 16px 90px; }
+
+  /* ---------- Header ---------- */
+  .brand{
+    display:flex; align-items:center; justify-content:space-between;
+    margin-bottom:18px;
+  }
+  .brand h1{
+    font-family:'Tajawal', sans-serif; font-weight:900; font-size:19px;
+    letter-spacing:.3px;
+  }
+  .brand h1 span{ color: var(--gold); }
+  .pulse-dot{
+    width:8px; height:8px; border-radius:50%; background:var(--green);
+    box-shadow:0 0 0 0 rgba(62,207,142,.7);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse{
+    0%{ box-shadow:0 0 0 0 rgba(62,207,142,.55);}
+    70%{ box-shadow:0 0 0 8px rgba(62,207,142,0);}
+    100%{ box-shadow:0 0 0 0 rgba(62,207,142,0);}
+  }
+
+  /* ---------- Profile Card ---------- */
+  .profile-card{
+    background: linear-gradient(160deg, var(--bg-2), var(--bg-1));
+    border:1px solid var(--line);
+    border-radius: var(--radius);
+    padding:20px;
+    position:relative;
+    overflow:hidden;
+    box-shadow: 0 20px 40px -20px rgba(0,0,0,.6);
+  }
+  .profile-card::before{
+    content:"";
+    position:absolute; inset:-40% -40% auto auto; width:220px; height:220px;
+    background: radial-gradient(circle, var(--violet-glow), transparent 70%);
+    filter: blur(10px);
+  }
+  .profile-top{ display:flex; align-items:center; gap:14px; position:relative; z-index:1;}
+  .avatar-badge{
+    width:58px; height:58px; border-radius:16px;
+    background: linear-gradient(145deg, var(--violet), #4C33C4);
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px;
+    box-shadow: 0 8px 20px -6px var(--violet-glow);
+    flex-shrink:0;
+  }
+  .profile-id{ flex:1; min-width:0; }
+  .profile-name{
+    font-family:'Tajawal',sans-serif; font-weight:800; font-size:17px;
+    white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  }
+  .profile-title{ font-size:12.5px; color:var(--gold); margin-top:2px; }
+  .profile-level{ font-size:12px; color:var(--text-1); margin-top:2px;}
+
+  /* Signature element: arcade-style segmented XP meter */
+  .xp-meter-label{
+    display:flex; justify-content:space-between; align-items:baseline;
+    margin-top:18px; font-size:12px; color:var(--text-1); position:relative; z-index:1;
+  }
+  .xp-meter-label b{ font-family:'JetBrains Mono', monospace; color:var(--gold); font-size:13px;}
+  .xp-meter{
+    margin-top:8px; display:flex; gap:3px; position:relative; z-index:1;
+  }
+  .xp-seg{
+    flex:1; height:10px; border-radius:3px;
+    background: rgba(255,255,255,.06);
+    overflow:hidden;
+    position:relative;
+  }
+  .xp-seg i{
+    display:block; height:100%; width:0%;
+    background: linear-gradient(90deg, var(--violet), var(--gold));
+    border-radius:3px;
+    transition: width 1s cubic-bezier(.2,.8,.2,1);
+  }
+  .xp-next{ font-size:11px; color:var(--text-2); margin-top:6px; position:relative; z-index:1;}
+
+  .stat-row{
+    display:grid; grid-template-columns:repeat(4,1fr); gap:8px;
+    margin-top:18px; position:relative; z-index:1;
+  }
+  .stat{
+    background: rgba(255,255,255,.04);
+    border:1px solid var(--line);
+    border-radius:12px; padding:9px 4px; text-align:center;
+  }
+  .stat b{
+    display:block; font-family:'JetBrains Mono',monospace; font-size:15px; font-weight:700;
+  }
+  .stat span{ font-size:10.5px; color:var(--text-1); }
+  .stat.win b{ color:var(--green); }
+  .stat.loss b{ color:var(--pink); }
+
+  /* ---------- Nav chips ---------- */
+  .nav{
+    display:flex; gap:8px; margin:20px 0 14px; overflow-x:auto;
+    scrollbar-width:none;
+  }
+  .nav::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex-shrink:0; padding:9px 16px; border-radius:100px;
+    background: var(--bg-1); border:1px solid var(--line);
+    font-size:13px; font-weight:600; color:var(--text-1);
+    cursor:pointer; transition:.2s;
+    display:flex; align-items:center; gap:6px;
+  }
+  .chip.active{
+    background: linear-gradient(135deg, var(--violet), #5638D6);
+    color:#fff; border-color:transparent;
+    box-shadow:0 8px 16px -6px var(--violet-glow);
+  }
+
+  /* ---------- Sections ---------- */
+  .section{ display:none; animation: fade .35s ease; }
+  .section.active{ display:block; }
+  @keyframes fade{ from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  .section-title{
+    font-family:'Tajawal',sans-serif; font-weight:800; font-size:14.5px;
+    color:var(--text-1); margin:4px 0 10px; display:flex; align-items:center; gap:6px;
+  }
+
+  /* Leaderboard rows */
+  .lb-row{
+    display:flex; align-items:center; gap:12px;
+    background: var(--bg-1); border:1px solid var(--line);
+    border-radius:14px; padding:11px 14px; margin-bottom:8px;
+  }
+  .lb-rank{
+    width:26px; text-align:center; font-family:'JetBrains Mono',monospace; font-weight:700;
+    color:var(--text-2); font-size:13px;
+  }
+  .lb-row.top1 .lb-rank{ color:#FFD700; font-size:17px; }
+  .lb-row.top2 .lb-rank{ color:#C9CBDB; font-size:15px; }
+  .lb-row.top3 .lb-rank{ color:#D8935A; font-size:15px; }
+  .lb-row.top1{ border-color: rgba(255,215,0,.35); }
+  .lb-av{ width:34px; height:34px; border-radius:10px; background:var(--bg-2); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0;}
+  .lb-info{ flex:1; min-width:0; }
+  .lb-name{ font-size:13.5px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .lb-level{ font-size:11px; color:var(--text-2); }
+  .lb-xp{ font-family:'JetBrains Mono',monospace; font-weight:700; color:var(--gold); font-size:13px; }
+
+  /* Achievements grid */
+  .ach-grid{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .ach-card{
+    background:var(--bg-1); border:1px solid var(--line); border-radius:14px;
+    padding:14px 10px; text-align:center; opacity:.4; filter:grayscale(1);
+  }
+  .ach-card.unlocked{ opacity:1; filter:none; border-color: rgba(255,184,77,.35); }
+  .ach-icon{ font-size:26px; margin-bottom:6px; }
+  .ach-name{ font-size:11.5px; font-weight:700; line-height:1.4; }
+  .ach-reward{ font-size:10.5px; color:var(--gold); margin-top:4px; }
+
+  /* Quests */
+  .quest-card{
+    background:var(--bg-1); border:1px solid var(--line); border-radius:14px;
+    padding:14px; margin-bottom:10px;
+  }
+  .quest-top{ display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;}
+  .quest-text{ font-size:13.5px; font-weight:700; }
+  .quest-reward{ font-size:11.5px; color:var(--gold); font-family:'JetBrains Mono',monospace;}
+  .quest-bar{ height:7px; border-radius:4px; background:rgba(255,255,255,.06); overflow:hidden;}
+  .quest-bar i{ display:block; height:100%; background:var(--green); width:0%; transition:width .8s ease;}
+  .quest-progress{ font-size:10.5px; color:var(--text-2); margin-top:5px; text-align:left;}
+
+  .empty{ text-align:center; color:var(--text-2); font-size:13px; padding:30px 10px; }
+
+  .cta-bar{
+    position:fixed; bottom:0; left:0; right:0;
+    background: linear-gradient(0deg, var(--bg-0) 60%, transparent);
+    padding:16px; display:flex; justify-content:center;
+  }
+  .cta-btn{
+    width:100%; max-width:488px;
+    background: linear-gradient(135deg, var(--violet), #5638D6);
+    color:#fff; border:none; border-radius:14px; padding:15px;
+    font-family:'Tajawal',sans-serif; font-weight:800; font-size:15px;
+    box-shadow:0 10px 24px -8px var(--violet-glow);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="brand">
+    <h1>🎮 بوت <span>الألعاب الشامل</span></h1>
+    <div class="pulse-dot" title="متصل"></div>
+  </div>
+
+  <!-- بطاقة البروفايل -->
+  <div class="profile-card">
+    <div class="profile-top">
+      <div class="avatar-badge" id="pf-avatar">👤</div>
+      <div class="profile-id">
+        <div class="profile-name" id="pf-name">جاري التحميل...</div>
+        <div class="profile-title" id="pf-title"></div>
+        <div class="profile-level" id="pf-level">—</div>
+      </div>
+    </div>
+
+    <div class="xp-meter-label">
+      <span>مستوى الخبرة</span>
+      <b id="pf-xp">0 XP</b>
+    </div>
+    <div class="xp-meter" id="pf-meter"></div>
+    <div class="xp-next" id="pf-next"></div>
+
+    <div class="stat-row">
+      <div class="stat win"><b id="st-wins">0</b><span>فوز</span></div>
+      <div class="stat loss"><b id="st-losses">0</b><span>خسارة</span></div>
+      <div class="stat"><b id="st-draws">0</b><span>تعادل</span></div>
+      <div class="stat"><b id="st-streak">0</b><span>أطول سلسلة</span></div>
+    </div>
+  </div>
+
+  <!-- تنقل -->
+  <div class="nav">
+    <div class="chip active" data-tab="leaderboard">🏆 المتصدرين</div>
+    <div class="chip" data-tab="weekly">📅 الأسبوع</div>
+    <div class="chip" data-tab="achievements">🏅 الإنجازات</div>
+    <div class="chip" data-tab="quests">📋 مهام اليوم</div>
+  </div>
+
+  <!-- المتصدرين -->
+  <div class="section active" id="tab-leaderboard">
+    <div class="section-title">🏆 أقوى اللاعبين إجمالاً</div>
+    <div id="lb-list"><div class="empty">جاري التحميل...</div></div>
+  </div>
+
+  <!-- ترتيب الأسبوع -->
+  <div class="section" id="tab-weekly">
+    <div class="section-title">📅 ترتيب هذا الأسبوع</div>
+    <div id="lbw-list"><div class="empty">جاري التحميل...</div></div>
+  </div>
+
+  <!-- الإنجازات -->
+  <div class="section" id="tab-achievements">
+    <div class="section-title">🏅 إنجازاتك</div>
+    <div class="ach-grid" id="ach-list"></div>
+  </div>
+
+  <!-- المهام اليومية -->
+  <div class="section" id="tab-quests">
+    <div class="section-title">📋 مهام اليوم</div>
+    <div id="quests-list"><div class="empty">جاري التحميل...</div></div>
+  </div>
+
+</div>
+
+<div class="cta-bar">
+  <button class="cta-btn" onclick="closeApp()">🚀 ارجع العب في البوت</button>
+</div>
+
+<script>
+// ==================================================================
+// عدّل السطر ده لرابط السيرفر بتاعك (server.py) بعد ما ترفعه
+// ==================================================================
+const API_BASE = "http://192.168.2.18:5000/";
+
+const tg = window.Telegram ? window.Telegram.WebApp : null;
+if (tg) { tg.ready(); tg.expand(); }
+
+const userId = (tg && tg.initDataUnsafe && tg.initDataUnsafe.user)
+  ? String(tg.initDataUnsafe.user.id)
+  : "8013629491"; // آي دي تجريبي للمعاينة برة تليجرام
+
+function closeApp(){ if (tg) tg.close(); }
+
+async function fetchJSON(path){
+  try{
+    const res = await fetch(API_BASE + path);
+    if(!res.ok) return null;
+    return await res.json();
+  }catch(e){ console.error(e); return null; }
+}
+
+function renderLevelMeter(el, progress){
+  el.innerHTML = "";
+  const segments = 20;
+  const filled = Math.round(progress * segments);
+  for(let i=0;i<segments;i++){
+    const seg = document.createElement("div");
+    seg.className = "xp-seg";
+    const bar = document.createElement("i");
+    seg.appendChild(bar);
+    el.appendChild(seg);
+    if(i < filled) setTimeout(()=> bar.style.width = "100%", i*20);
+  }
+}
+
+async function loadProfile(){
+  const data = await fetchJSON("/api/profile/" + userId);
+  if(!data){
+    document.getElementById("pf-name").textContent = "العب أول مرة عشان يتسجل بروفايلك";
+    document.getElementById("pf-level").textContent = "ابدأ من زر '🚀 ارجع العب في البوت'";
+    return;
+  }
+  document.getElementById("pf-avatar").textContent = data.avatar || "👤";
+  document.getElementById("pf-name").textContent = data.name || "لاعب";
+  document.getElementById("pf-title").textContent = data.title ? ("« " + data.title + " »") : "";
+  document.getElementById("pf-level").textContent = "🏅 " + data.level;
+  document.getElementById("pf-xp").textContent = data.xp + " XP";
+  document.getElementById("pf-next").textContent = data.next_level
+    ? ("محتاج تكمل للمستوى التالي: " + data.next_level)
+    : "وصلت لأعلى مستوى! 👑";
+  renderLevelMeter(document.getElementById("pf-meter"), data.level_progress || 0);
+
+  document.getElementById("st-wins").textContent = data.wins;
+  document.getElementById("st-losses").textContent = data.losses;
+  document.getElementById("st-draws").textContent = data.draws;
+  document.getElementById("st-streak").textContent = data.best_streak;
+}
+
+function lbRowHTML(p, i){
+  const medal = i===0 ? "🥇" : i===1 ? "🥈" : i===2 ? "🥉" : (i+1);
+  const topClass = i===0 ? "top1" : i===1 ? "top2" : i===2 ? "top3" : "";
+  return `<div class="lb-row ${topClass}">
+      <div class="lb-rank">${medal}</div>
+      <div class="lb-av">${p.avatar || "👤"}</div>
+      <div class="lb-info">
+        <div class="lb-name">${p.name}${p.title ? " · "+p.title : ""}</div>
+        <div class="lb-level">${p.level}</div>
+      </div>
+      <div class="lb-xp">${p.xp} XP</div>
+    </div>`;
+}
+
+async function loadLeaderboard(){
+  const list = await fetchJSON("/api/leaderboard");
+  const el = document.getElementById("lb-list");
+  if(!list || !list.length){ el.innerHTML = '<div class="empty">لسه مفيش لاعبين مسجلين</div>'; return; }
+  el.innerHTML = list.map(lbRowHTML).join("");
+}
+
+async function loadWeekly(){
+  const list = await fetchJSON("/api/leaderboard/weekly");
+  const el = document.getElementById("lbw-list");
+  if(!list || !list.filter(p=>p.weekly_xp>0).length){ el.innerHTML = '<div class="empty">لسه محدش كسب نقاط الأسبوع ده</div>'; return; }
+  el.innerHTML = list.filter(p=>p.weekly_xp>0).map((p,i)=>{
+    const medal = i===0?"🥇":i===1?"🥈":i===2?"🥉":(i+1);
+    const topClass = i===0?"top1":i===1?"top2":i===2?"top3":"";
+    return `<div class="lb-row ${topClass}">
+      <div class="lb-rank">${medal}</div>
+      <div class="lb-av">${p.avatar||"👤"}</div>
+      <div class="lb-info"><div class="lb-name">${p.name}</div><div class="lb-level">${p.level}</div></div>
+      <div class="lb-xp">${p.weekly_xp} XP</div>
+    </div>`;
+  }).join("");
+}
+
+async function loadAchievements(){
+  const list = await fetchJSON("/api/achievements/" + userId);
+  const el = document.getElementById("ach-list");
+  if(!list){ el.innerHTML = '<div class="empty">مفيش بيانات لسه</div>'; return; }
+  el.innerHTML = list.map(a => `
+    <div class="ach-card ${a.unlocked ? "unlocked":""}">
+      <div class="ach-icon">${a.unlocked ? "🏆" : "🔒"}</div>
+      <div class="ach-name">${a.name}</div>
+      <div class="ach-reward">+${a.reward} XP</div>
+    </div>`).join("");
+}
+
+async function loadQuests(){
+  const data = await fetchJSON("/api/quests/" + userId);
+  const el = document.getElementById("quests-list");
+  if(!data || !data.quests || !data.quests.length){
+    el.innerHTML = '<div class="empty">افتح البوت والعب عشان تتحدد مهام اليوم بتاعتك</div>';
+    return;
+  }
+  el.innerHTML = data.quests.map(q => {
+    const pct = Math.min(100, Math.round((q.progress / q.goal) * 100));
+    return `<div class="quest-card">
+      <div class="quest-top">
+        <div class="quest-text">${q.done ? "✅ " : "⏳ "}${q.text}</div>
+        <div class="quest-reward">+${q.reward} XP</div>
+      </div>
+      <div class="quest-bar"><i style="width:${pct}%"></i></div>
+      <div class="quest-progress">${Math.min(q.progress,q.goal)}/${q.goal}</div>
+    </div>`;
+  }).join("");
+}
+
+document.querySelectorAll(".chip").forEach(chip => {
+  chip.addEventListener("click", () => {
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+    chip.classList.add("active");
+    document.getElementById("tab-" + chip.dataset.tab).classList.add("active");
+  });
+});
+
+loadProfile();
+loadLeaderboard();
+loadWeekly();
+loadAchievements();
+loadQuests();
+</script>
+</body>
+</html>

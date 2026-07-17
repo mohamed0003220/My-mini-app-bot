@@ -1,10 +1,54 @@
 {
   "_state": {
     "week": "2026-W29",
-    "bot_username": null
+    "bot_username": "Grjidd_bot"
   },
   "8303410651": {
     "name": "H",
+    "xp": 9,
+    "wins": 0,
+    "losses": 0,
+    "draws": 0,
+    "games_played": 0,
+    "win_streak": 0,
+    "best_streak": 0,
+    "daily_bonus": "2026-07-17",
+    "achievements": [],
+    "title": "",
+    "avatar": "👤",
+    "friends": [],
+    "referred_by": null,
+    "referral_count": 0,
+    "weekly_xp": 0,
+    "daily_quests": {
+      "date": "2026-07-17",
+      "quests": [
+        {
+          "id": "win2",
+          "text": "اربح مباراتين",
+          "goal": 2,
+          "track": "wins",
+          "reward": 20,
+          "progress": 0,
+          "done": false,
+          "claimed": false
+        },
+        {
+          "id": "play3",
+          "text": "العب 3 مباريات",
+          "goal": 3,
+          "track": "games_played",
+          "reward": 15,
+          "progress": 0,
+          "done": false,
+          "claimed": false
+        }
+      ]
+    },
+    "last_active": "2026-07-17 05:59"
+  },
+  "8013629491": {
+    "name": "عا",
     "xp": 0,
     "wins": 0,
     "losses": 0,
@@ -25,6 +69,6 @@
       "quests": [],
       "claimed": false
     },
-    "last_active": "2026-07-17 05:08"
+    "last_active": "2026-07-17 06:02"
   }
 }
